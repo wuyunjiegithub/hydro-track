@@ -91,11 +91,29 @@ export default function App() {
   const hasPrivatePlugins = PRIVATE_UI_PLUGINS.length > 0
   const privateActive = hasPrivatePlugins && settings.enable_private_plugins
 
-  // Only bounce out of a private plugin tab AFTER real backend settings have loaded
+  // Migrate legacy unprefixed plugin tab IDs (e.g. old localStorage value) and guard against blank tabs
   useEffect(() => {
-    if (status && !privateActive && activeTab.startsWith('plugin:')) {
-      setActiveTab('overview')
+    const coreTabs = new Set(['overview', 'archive', 'lab', 'arena', 'budget'])
+    if (coreTabs.has(activeTab)) return
+
+    const legacyPlugin = PRIVATE_UI_PLUGINS.find((p) => p.id === activeTab)
+    if (legacyPlugin) {
+      if (!status) return
+      setActiveTab(privateActive ? (`plugin:${legacyPlugin.id}` as NavTab) : 'overview')
+      return
     }
+
+    if (!status) return
+    if (activeTab.startsWith('plugin:')) {
+      const pid = activeTab.slice('plugin:'.length)
+      if (!privateActive || !getPrivateUiPlugin(pid)) {
+        setActiveTab('overview')
+      }
+      return
+    }
+
+    // Any unknown persisted tab ID falls back safely to overview instead of rendering blank
+    setActiveTab('overview')
   }, [status, privateActive, activeTab, setActiveTab])
 
   const handleUseStrategyInBudget = (strategyId: string, strategyName: string) => {

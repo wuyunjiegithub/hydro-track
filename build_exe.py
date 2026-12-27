@@ -36,7 +36,16 @@ def _prepare_clean_seed_db() -> None:
         # Strip personal runtime caches & virtual ledger so the distributed .exe starts fresh
         for tbl in ("backtest_details", "backtest_runs", "strategy_scores", "virtual_tickets", "sync_logs"):
             cur.execute(f"DELETE FROM {tbl}")
-        # Reset private plugin toggle to default false
+        # Keep only canonical public settings and reset private plugin toggle to default false
+        allowed_keys = (
+            "enable_private_plugins",
+            "enable_3d_effects",
+            "default_budget",
+            "default_window",
+            "auto_sync_on_startup",
+        )
+        placeholders = ",".join("?" for _ in allowed_keys)
+        cur.execute(f"DELETE FROM app_settings WHERE key NOT IN ({placeholders})", allowed_keys)
         cur.execute("UPDATE app_settings SET value = 'false' WHERE key = 'enable_private_plugins'")
         dst.commit()
         cur.execute("VACUUM")
@@ -49,9 +58,12 @@ def _prepare_clean_seed_db() -> None:
 
 
 def main() -> None:
-    if not FRONTEND_DIST.exists() or not (FRONTEND_DIST / "index.html").exists():
-        print("[Build] Building frontend production bundle...")
-        subprocess.run(["npm", "run", "build"], cwd=str(ROOT / "frontend"), shell=True, check=True)
+    import os
+
+    print("[Build] Building standard (non-offline) frontend production bundle...")
+    fe_env = os.environ.copy()
+    fe_env.pop("VITE_OFFLINE_APK", None)
+    subprocess.run(["npm", "run", "build"], cwd=str(ROOT / "frontend"), env=fe_env, shell=True, check=True)
 
     _prepare_clean_seed_db()
 

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
+  ArrowUp,
   BarChart2,
   BookOpen,
   Database,
@@ -337,6 +338,19 @@ export function ArenaView({
   const [detailLoading, setDetailLoading] = useState<boolean>(false)
   const [explainData, setExplainData] = useState<StrategyExplainResponse | null>(null)
   const [explainLoading, setExplainLoading] = useState<boolean>(false)
+  const [mobileAuditExpanded, setMobileAuditExpanded] = useState<boolean>(false)
+  const leaderboardRef = useRef<HTMLDivElement>(null)
+  const detailPanelRef = useRef<HTMLDivElement>(null)
+
+  const handleSelectStrategy = (row: ArenaLeaderboardRow) => {
+    setSelectedRow(row)
+    setMobileAuditExpanded(false)
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      window.requestAnimationFrame(() => {
+        detailPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
+    }
+  }
 
   // Cache manager state
   const [cacheList, setCacheList] = useState<ArenaCacheItem[]>([])
@@ -593,8 +607,11 @@ export function ArenaView({
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-12 lg:grid-rows-1 lg:overflow-hidden">
-            {/* LEFT (5 cols): Independent Scroll Ranked Selector */}
-            <div className="hud-card flex flex-col overflow-hidden rounded-2xl lg:col-span-5 lg:h-full lg:min-h-0">
+            {/* LEFT (5 cols): Independent Scroll Ranked Selector (desktop) / Natural Flow (mobile) */}
+            <div
+              ref={leaderboardRef}
+              className="hud-card flex scroll-mt-20 flex-col rounded-2xl lg:col-span-5 lg:h-full lg:min-h-0 lg:overflow-hidden"
+            >
               <div className="flex shrink-0 items-center justify-between border-b border-slate-800 bg-slate-950/60 px-4 py-2.5 text-xs">
                 <span className="font-semibold text-white">
                   算法天梯榜（共 {lbData?.total_strategies ?? '--'} 策略）
@@ -611,7 +628,7 @@ export function ArenaView({
                   正在运行全算法滚动回测并落库...
                 </div>
               ) : (
-                <div className="divide-y divide-slate-800/60 overflow-y-auto overscroll-contain lg:min-h-0 lg:flex-1">
+                <div className="divide-y divide-slate-800/60 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
                   {lbData?.leaderboard.map((row) => {
                     const cat = CATEGORY_META[row.category] ?? CATEGORY_META.stat
                     const isMonkey = row.strategy_id === 'random_monkey'
@@ -620,7 +637,7 @@ export function ArenaView({
                       <button
                         key={row.strategy_id}
                         type="button"
-                        onClick={() => setSelectedRow(row)}
+                        onClick={() => handleSelectStrategy(row)}
                         className={`flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition ${
                           active
                             ? 'border-l-2 border-l-cyan-400 bg-cyan-500/15'
@@ -688,11 +705,14 @@ export function ArenaView({
               )}
             </div>
 
-            {/* RIGHT (7 cols): Independent Scroll Detail Cockpit */}
-            <div className="hud-card-highlight flex flex-col overflow-hidden rounded-2xl lg:col-span-7 lg:h-full lg:min-h-0">
+            {/* RIGHT (7 cols): Independent Scroll Detail Cockpit (desktop) / Natural Flow (mobile) */}
+            <div
+              ref={detailPanelRef}
+              className="hud-card-highlight flex scroll-mt-20 flex-col rounded-2xl lg:col-span-7 lg:h-full lg:min-h-0 lg:overflow-hidden"
+            >
               {selectedRow ? (
                 <>
-                  <div className="shrink-0 border-b border-slate-800/90 bg-slate-950/50 px-5 py-3.5">
+                  <div className="shrink-0 border-b border-slate-800/90 bg-slate-950/50 px-4 py-3.5 sm:px-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
@@ -711,16 +731,28 @@ export function ArenaView({
                         <p className="mt-1 text-xs text-slate-400">{selectedRow.tagline}</p>
                       </div>
 
-                      <button
-                        onClick={() => onUseStrategyInBudget(selectedRow.strategy_id, selectedRow.name)}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-md transition hover:brightness-110"
-                      >
-                        用此算法去推演配票
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            leaderboardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                          }
+                          className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900/90 px-2.5 py-1.5 text-xs text-slate-300 transition hover:border-cyan-500/40 hover:text-white lg:hidden"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" />
+                          切换算法
+                        </button>
+                        <button
+                          onClick={() => onUseStrategyInBudget(selectedRow.strategy_id, selectedRow.name)}
+                          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-md transition hover:brightness-110"
+                        >
+                          用此算法去推演配票
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="mt-3 flex rounded-xl border border-slate-800 bg-slate-950/80 p-1 text-xs w-fit">
+                    <div className="mt-3 flex w-fit max-w-full overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/80 p-1 text-xs">
                       {[
                         { id: 'report' as DetailTab, label: '战报与曲线', icon: BarChart2 },
                         { id: 'audit' as DetailTab, label: '逐期复盘', icon: ListChecks },
@@ -732,7 +764,7 @@ export function ArenaView({
                           <button
                             key={dt.id}
                             onClick={() => setDetailTab(dt.id)}
-                            className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-semibold transition ${
+                            className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-3 py-1.5 font-semibold transition ${
                               active
                                 ? 'bg-cyan-500/25 text-cyan-100 ring-1 ring-cyan-400/45'
                                 : 'text-slate-400 hover:text-slate-200'
@@ -746,9 +778,9 @@ export function ArenaView({
                     </div>
                   </div>
 
-                  <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                  <div className="flex flex-col lg:min-h-0 lg:flex-1 lg:overflow-hidden">
                     {detailTab === 'report' && (
-                      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-5">
+                      <div className="space-y-4 p-4 sm:p-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                           <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
                             <div className="text-[11px] text-slate-400">历史 ROI</div>
@@ -847,14 +879,14 @@ export function ArenaView({
                     )}
 
                     {detailTab === 'audit' && (
-                      <div className="flex min-h-0 flex-1 flex-col px-5 pb-4 pt-3.5">
+                      <div className="flex flex-col px-4 pb-4 pt-3.5 sm:px-5 lg:min-h-0 lg:flex-1">
                         <div className="mb-2.5 flex shrink-0 items-center justify-between text-xs text-slate-400">
                           <span>
                             展示最近 {runDetail?.details.length ?? 0} 期逐期推荐与开奖对照（高亮球为命中）
                           </span>
                           {detailLoading && <span className="text-cyan-300">加载中...</span>}
                         </div>
-                        <div className="max-h-[540px] overflow-auto overscroll-contain rounded-xl border border-slate-800 lg:min-h-0 lg:max-h-none lg:flex-1">
+                        <div className="overflow-x-auto rounded-xl border border-slate-800 lg:min-h-0 lg:flex-1 lg:overflow-auto lg:overscroll-contain">
                           <table className="w-full min-w-[640px] text-left text-xs">
                             <thead className="sticky top-0 z-20 bg-[#081022] text-slate-400">
                               <tr className="border-b border-slate-800">
@@ -867,10 +899,12 @@ export function ArenaView({
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-800/60">
-                              {(runDetail?.details ?? []).map((d) => (
+                              {(runDetail?.details ?? []).map((d, idx) => (
                                 <tr
                                   key={d.draw_number}
-                                  className={d.prize_amount > 0 ? 'bg-emerald-500/5' : 'hover:bg-slate-800/30'}
+                                  className={`${
+                                    d.prize_amount > 0 ? 'bg-emerald-500/5' : 'hover:bg-slate-800/30'
+                                  } ${!mobileAuditExpanded && idx >= 25 ? 'hidden lg:table-row' : ''}`}
                                 >
                                   <td className="px-3 py-2 font-mono font-semibold text-white">
                                     {d.draw_number}
@@ -905,11 +939,22 @@ export function ArenaView({
                             </tbody>
                           </table>
                         </div>
+                        {(runDetail?.details.length ?? 0) > 25 && (
+                          <button
+                            type="button"
+                            onClick={() => setMobileAuditExpanded((v) => !v)}
+                            className="mt-2.5 w-full rounded-xl border border-slate-700/80 bg-slate-900/80 py-2 text-xs font-medium text-cyan-200 transition hover:border-cyan-500/40 lg:hidden"
+                          >
+                            {mobileAuditExpanded
+                              ? '收起至最近 25 期'
+                              : `展开全部 ${runDetail?.details.length} 期逐期复盘`}
+                          </button>
+                        )}
                       </div>
                     )}
 
                     {detailTab === 'explain' && (
-                      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-5">
+                      <div className="space-y-4 p-4 sm:p-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
                         {explainLoading || !explainData ? (
                           <div className="py-12 text-center text-xs text-slate-400">
                             正在拿本地真实开奖数据生成公式演练...
@@ -1008,7 +1053,7 @@ export function ArenaView({
 
       {/* ═══════════════════ SUB-TAB 2: SQLITE PERSISTED CACHE ARCHIVE ═══════════════════ */}
       {subTab === 'cache' && (
-        <div className="hud-card flex flex-col overflow-hidden rounded-2xl lg:min-h-0 lg:flex-1">
+        <div className="hud-card flex flex-col rounded-2xl lg:min-h-0 lg:flex-1 lg:overflow-hidden">
           <div className="flex shrink-0 items-center justify-between border-b border-slate-800 px-5 py-3.5 text-xs">
             <div>
               <h3 className="text-sm font-semibold text-white">本地 SQLite 已落库回测档案</h3>
@@ -1019,7 +1064,7 @@ export function ArenaView({
             <span className="font-mono text-cyan-300">共 {cacheList.length} 条</span>
           </div>
 
-          <div className="max-h-[540px] overflow-auto overscroll-contain lg:min-h-0 lg:max-h-none lg:flex-1">
+          <div className="overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-auto lg:overscroll-contain">
             <table className="w-full min-w-[760px] text-left text-xs">
               <thead className="sticky top-0 z-20 bg-[#081022] text-slate-400">
                 <tr className="border-b border-slate-800">

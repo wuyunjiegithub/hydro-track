@@ -531,7 +531,7 @@ export default function ThreeLabPanel({ mode, periods, enable3d, refreshToken }:
                 </div>
 
                 {/* Independent Scroll Body below pinned header */}
-                <div className="min-h-0 flex-1 overflow-auto overscroll-contain">
+                <div className="min-h-0 flex-1 overflow-auto lg:overscroll-contain">
                   {sceneMode === 'terrain' && activeTerrainZone && (
                     <table className="w-full border-separate border-spacing-0 text-left text-xs">
                       <thead className="sticky top-0 z-20 text-[11px] text-slate-400">
