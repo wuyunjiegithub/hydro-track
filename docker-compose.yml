@@ -1,0 +1,14 @@
+services:
+  lottolab:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lottolab
+    restart: unless-stopped
+    ports:
+      - "${LOTTOLAB_PORT:-8000}:8000"
+    environment:
+      - TZ=Asia/Shanghai
+      - LOTTOLAB_DATA_DIR=/data
+    volumes:
+      - ./data:/data

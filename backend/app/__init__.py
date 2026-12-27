@@ -1,0 +1,1 @@
+"""LottoLab Backend Package."""

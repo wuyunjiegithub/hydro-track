@@ -1,0 +1,9 @@
+{
+  "name": "彩数观测站 · LottoLab",
+  "short_name": "彩数观测站",
+  "description": "双色球 & 大乐透数据分析、14算法回测擂台、2~500元智能配票与 Three.js 3D 观测站",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#050811",
+  "theme_color": "#050811"
+}

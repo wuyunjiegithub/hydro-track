@@ -1,0 +1,52 @@
+# ── Private Personal Plugins (NEVER pushed to public remote!) ──
+**/private_plugins/
+
+# ── Local Runtime Data & Databases ──
+data/
+lottolab_data/
+*.db
+*.db-wal
+*.db-shm
+
+# ── Build Outputs & Distribution Artifacts ──
+build/
+dist/
+release/
+*.exe
+*.apk
+*.aab
+*.spec
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+.venv/
+backend/.venv/
+.pytest_cache/
+
+# ── Node / Frontend ──
+frontend/node_modules/
+frontend/dist/
+frontend/dist*/
+*.tsbuildinfo
+frontend/public/seed/draws_seed.json
+.env
+.env.local
+
+# ── Android / Gradle Local Caches & Machine Paths ──
+frontend/android/local.properties
+frontend/android/.gradle/
+frontend/android/build/
+frontend/android/app/build/
+frontend/android/app/src/main/assets/public/
+frontend/android/capacitor-cordova-android-plugins/
+
+# ── OS / IDE / Local AI Agent Notes ──
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.workbuddy/
+.claude/
+.cursor/
+.trae/
