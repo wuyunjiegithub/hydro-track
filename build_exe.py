@@ -57,6 +57,27 @@ def _prepare_clean_seed_db() -> None:
         dst.close()
 
 
+def _discover_private_plugin_imports() -> list[str]:
+    """Emit --hidden-import flags for all Python modules under backend/app/private_plugins/ when present."""
+    priv_dir = ROOT / "backend" / "app" / "private_plugins"
+    if not priv_dir.exists():
+        return []
+    seen: set[str] = set()
+    flags: list[str] = []
+    for py_file in sorted(priv_dir.rglob("*.py")):
+        rel = py_file.relative_to(ROOT / "backend").with_suffix("")
+        parts = list(rel.parts)
+        if parts[-1] == "__init__":
+            parts = parts[:-1]
+        if not parts:
+            continue
+        mod = ".".join(parts)
+        if mod not in seen:
+            seen.add(mod)
+            flags.extend(["--hidden-import", mod])
+    return flags
+
+
 def main() -> None:
     import os
 
@@ -70,6 +91,10 @@ def main() -> None:
     pyinstaller_exe = ROOT / "backend" / ".venv" / "Scripts" / "pyinstaller.exe"
     if not pyinstaller_exe.exists():
         raise FileNotFoundError("PyInstaller 未安装在 backend/.venv，请先运行 pip install pyinstaller")
+
+    private_imports = _discover_private_plugin_imports()
+    if private_imports:
+        print(f"[Plugins] Including {len(private_imports) // 2} local private plugin module(s) in EXE...")
 
     cmd = [
         str(pyinstaller_exe),
@@ -102,11 +127,7 @@ def main() -> None:
         "app.models.backtest",
         "--hidden-import",
         "app.models.ticket",
-        *(
-            ["--collect-submodules", "app.private_plugins"]
-            if (ROOT / "backend" / "app" / "private_plugins").exists()
-            else []
-        ),
+        *private_imports,
         "--distpath",
         str(RELEASE_DIR),
         "--workpath",
@@ -117,7 +138,9 @@ def main() -> None:
     ]
 
     print("[PyInstaller] Building single-file release/LottoLab.exe ...")
-    subprocess.run(cmd, cwd=str(ROOT), check=True)
+    pyi_env = os.environ.copy()
+    pyi_env["PYTHONPATH"] = str(ROOT / "backend")
+    subprocess.run(cmd, cwd=str(ROOT), env=pyi_env, check=True)
 
     out_exe = RELEASE_DIR / "LottoLab.exe"
     if not out_exe.exists():
