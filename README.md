@@ -1,7 +1,24 @@
 # 彩数观测站 · LottoLab
 
+[![Release v1.0.0](https://img.shields.io/badge/release-v1.0.0-06b6d4?style=flat-square)](https://github.com/wuyunjiegithub/hydro-track/releases/tag/v1.0.0)
+[![Python 3.13](https://img.shields.io/badge/Python-3.13%20%7C%20FastAPI-3b82f6?style=flat-square)](backend/requirements.txt)
+[![React 19](https://img.shields.io/badge/React%2019-TypeScript%20%7C%20Three.js-f43f5e?style=flat-square)](frontend/package.json)
+[![Platforms](https://img.shields.io/badge/Deploy-Docker%20%7C%20Win%20EXE%20%7C%20Android%20APK-10b981?style=flat-square)](https://github.com/wuyunjiegithub/hydro-track/releases/tag/v1.0.0)
+
 > **深空科幻观测站风格的「双色球 / 超级大乐透」全栈数据分析、13 算法零未来函数回测擂台、2~500 元智能配票与 Three.js 3D 可视化实验室。**
-> 一套代码同时支持 **云服务器 Docker 部署**、**Windows 零环境单文件 `.exe`** 与 **Android 纯离线单机 `.apk`**。
+> 一套代码同时支持 **云服务器 Docker 部署**、**Windows 零环境单文件 `.exe`** 与 **Android 纯离线单机 `.apk`**，PC 端双栏驾驶舱优先且完整适配移动端浏览器。
+
+## 项目简介
+
+**彩数观测站（LottoLab）** 是一款面向个人数据研究与趣味探索的开源项目：将双色球与超级大乐透自 2003 / 2007 年至今 **6,500+ 期**完整历史开奖数据同步至本地数据库，摆脱传统枯燥的表格管理后台，以深空科幻观测站的方式呈现多维统计、三维可视化与策略回测。
+
+你可以在这里：
+- 一键切换**双色球 / 大乐透**，开奖日每晚 `21:30` 自动增量同步，也支持手动一键刷新；
+- 在**算法擂台**中让 13 套策略（数理统计 + 东西方玄学）与纯机选的**「随机猴子」对照组**同台滚动回测 PK，附大白话原理、数学公式与真实期号算例；
+- 输入 **2~500 元**预算智能对比单式、复式与胆拖结构，体验**东西方玄学趣味排盘**（含 3D 翻牌塔罗三牌阵），并通过**模拟账本**零成本跟进每期开奖结算；
+- 在 **Three.js 3D 数据实验室** 中拖拽观察多周期冷热柱阵、共现伴生星云与和值/跨度/AC 值三维相位空间（支持一键降级 2D 轻量视图）。
+
+> 📦 **开箱即用下载**：不想配环境？直接前往 **[Releases v1.0.0](https://github.com/wuyunjiegithub/hydro-track/releases/tag/v1.0.0)** 下载 Windows 单文件 `.exe`（约 22 MB，双击即开）或 Android 纯离线 `.apk`（约 5.2 MB，断网可用）。
 
 ![总览驾驶舱](docs/images/01_overview.png)
 
@@ -94,7 +111,7 @@ LOTTOLAB_PORT=8088 docker compose up -d --build
 - 更多裸机部署与 Nginx 反代说明见 [deploy/README_DEPLOY.md](deploy/README_DEPLOY.md)。
 
 ### 方式三：Windows 零环境单文件 `.exe`
-- 直接把打包好的 `release/LottoLab.exe`（约 22 MB）拷贝到任意没有 Python / Node.js 的 Windows 电脑，**双击即可启动并自动打开浏览器**。
+- 直接从 [Releases v1.0.0](https://github.com/wuyunjiegithub/hydro-track/releases/tag/v1.0.0) 下载 `LottoLab-v1.0.0-win-x64.exe`（或本机打包后的 `release/LottoLab.exe`，约 22 MB）拷贝到任意没有 Python / Node.js 的 Windows 电脑，**双击即可启动并自动打开浏览器**。
 - 首次启动会在 `.exe` 同级自动释放内置的 6,500+ 期历史库至 `lottolab_data/lottolab.db`，断网也能立即浏览与分析。
 - 重新打包命令：
   ```powershell
@@ -102,7 +119,7 @@ LOTTOLAB_PORT=8088 docker compose up -d --build
   ```
 
 ### 方式四：Android 纯离线单机 `.apk`
-- 将 `release/LottoLab-offline.apk`（约 5.2 MB）发送到安卓手机（Android 8.0+）点击安装，或数据线执行：
+- 直接从 [Releases v1.0.0](https://github.com/wuyunjiegithub/hydro-track/releases/tag/v1.0.0) 下载 `LottoLab-v1.0.0-android-offline.apk`（或本机打包后的 `release/LottoLab-offline.apk`，约 5.2 MB）发送到安卓手机（Android 8.0+）点击安装，或数据线执行：
   ```powershell
   adb install -r release\LottoLab-offline.apk
   ```
