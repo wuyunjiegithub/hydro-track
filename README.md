@@ -4,6 +4,7 @@
 [![Python 3.13](https://img.shields.io/badge/Python-3.13%20%7C%20FastAPI-3b82f6?style=flat-square)](backend/requirements.txt)
 [![React 19](https://img.shields.io/badge/React%2019-TypeScript%20%7C%20Three.js-f43f5e?style=flat-square)](frontend/package.json)
 [![Platforms](https://img.shields.io/badge/Deploy-Docker%20%7C%20Win%20EXE%20%7C%20Android%20APK-10b981?style=flat-square)](https://github.com/wuyunjiegithub/hydro-track/releases/tag/v1.0.0)
+[![License: MIT](https://img.shields.io/badge/License-MIT-eab308?style=flat-square)](LICENSE)
 
 > **深空科幻观测站风格的「双色球 / 超级大乐透」全栈数据分析、13 算法零未来函数回测擂台、2~500 元智能配票与 Three.js 3D 可视化实验室。**
 > 一套代码同时支持 **云服务器 Docker 部署**、**Windows 零环境单文件 `.exe`** 与 **Android 纯离线单机 `.apk`**，PC 端双栏驾驶舱优先且完整适配移动端浏览器。
@@ -169,4 +170,9 @@ hydro-track/
 
 ---
 
-> **理性声明**：双色球与超级大乐透开奖均为严格独立的物理随机过程。本项目提供的历史统计、3D 空间观测、算法回测与玄学趣味排盘仅供个人数据研究、编程学习与娱乐参考，不构成任何投注收益承诺，请量力而行、理性购彩。
+## 开源协议与免责声明
+
+- **开源协议（MIT）**：本仓库源代码基于 [MIT License](LICENSE) 开源，软件按“现状（AS IS）”提供，不附带任何明示或暗示的担保。
+- **随机性与非投注建议声明**：双色球与超级大乐透开奖均为严格独立的物理随机过程。本项目提供的历史统计、Three.js 3D 观测、13 套算法零未来函数回测及东西方玄学趣味排盘**仅供个人数据研究、编程学习与娱乐参考，无法预测未来开奖结果，亦不构成任何购彩建议、投资建议或中奖/收益承诺**。软件内置的「模拟账本」仅用于本地记录与数学演练，不涉及任何真实购彩、代购或资金交易；因参考或使用本项目产生的任何决策与财产损失均由使用者自行承担。请严格遵守所在地区法律法规（未满 18 周岁禁止购彩），量力而行、理性购彩。
+- **数据来源与准确性声明**：历史及增量开奖数据采集自公开渠道（如 `webapi.sporttery.cn`、`cwl.gov.cn`、`500.com` 等），原始数据版权归对应发布机构所有。本项目不保证第三方接口的持续可用性、实时性或绝对准确性，实际开奖号码、奖池及中奖金额请一律以官方公告为准；请勿滥用数据同步脚本进行高频请求或商业抓取。
+- **非官方与合规使用声明**：本项目为个人开源研究作品，与体育彩票、福利彩票及任何官方彩票机构无任何隶属、合作或背书关系。严禁将本项目用于搭建非法私彩、赌博平台、收费“预测/荐号”欺诈服务或其他违反法律法规的用途；因违规使用或二次分发引发的一切法律责任由使用者自行承担。
